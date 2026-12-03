@@ -2,10 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-});
-
-require __DIR__.'/settings.php';
+// core-service adalah REST API murni. Halaman web disajikan oleh frontend/ (React) lewat Nginx.
+Route::get('/', fn () => response()->json([
+    'service' => 'core-service',
+    'message' => 'CareLink core-service API. Lihat /api/health.',
+]));

@@ -63,8 +63,3 @@ Homestead.yaml
 boost.json
 opencode.json
 opencode.jsonc
-
-# --- Sisa generate Wayfinder (DILARANG, folder dihapus di Komponen 2) ---
-services/core-service/resources/js/actions/
-services/core-service/resources/js/routes/
-services/core-service/resources/js/wayfinder/
