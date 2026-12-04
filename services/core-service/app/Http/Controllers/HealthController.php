@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -50,8 +51,10 @@ class HealthController extends Controller
     private function checkStorage(): array
     {
         try {
-            // Dengan 'throw' => false, directoryExists() mengembalikan false bila MinIO mati
-            $ok = Storage::disk('s3')->directoryExists('/');
+            // doesBucketExist() mengembalikan false (bukan error) bila MinIO mati / bucket belum ada
+            /** @var AwsS3V3Adapter $disk */
+            $disk = Storage::disk('s3');
+            $ok = $disk->getClient()->doesBucketExist((string) config('filesystems.disks.s3.bucket'));
 
             return $ok
                 ? ['status' => 'ok']

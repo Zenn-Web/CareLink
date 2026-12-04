@@ -16,7 +16,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && a2enmod rewrite
+    && a2enmod rewrite \
+    && sed -ri 's/^Listen 80$/Listen 8000/' /etc/apache2/ports.conf \
+    && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:8000>/' /etc/apache2/sites-available/000-default.conf
 
 # 3. Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -31,8 +33,11 @@ RUN composer install --no-dev --no-interaction --no-scripts --no-autoloader --pr
 COPY . .
 RUN composer dump-autoload --optimize --no-dev \
     && php artisan package:discover --ansi \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh
 
-EXPOSE 80
+# Port sesuai blueprint: core-service:8000 (realtime-geo-service memakai 8080)
+EXPOSE 8000 8080
 
+ENTRYPOINT ["/var/www/html/docker-entrypoint.sh"]
 CMD ["apache2-foreground"]

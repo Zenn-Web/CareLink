@@ -16,14 +16,17 @@ let instance = null
 export function buatEcho() {
   if (instance) return instance
 
-  const scheme = import.meta.env.VITE_REVERB_SCHEME || 'http'
+  // Default: host & port yang sama dengan halaman (lewat Nginx), jadi cocok
+  // untuk localhost:8080 maupun https://carelink.my.id tanpa ubah konfigurasi.
+  const scheme = import.meta.env.VITE_REVERB_SCHEME || window.location.protocol.replace(':', '')
+  const port = import.meta.env.VITE_REVERB_PORT || window.location.port || (scheme === 'https' ? 443 : 80)
 
   instance = new Echo({
     broadcaster: 'reverb',
     key: import.meta.env.VITE_REVERB_APP_KEY,
     wsHost: import.meta.env.VITE_REVERB_HOST || window.location.hostname,
-    wsPort: import.meta.env.VITE_REVERB_PORT || 80,
-    wssPort: import.meta.env.VITE_REVERB_PORT || 443,
+    wsPort: port,
+    wssPort: port,
     forceTLS: scheme === 'https',
     enabledTransports: ['ws', 'wss'],
     // Channel privat diotorisasi oleh core-service memakai token Sanctum
